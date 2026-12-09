@@ -4,11 +4,11 @@ A light, good-looking music player for Windows: your Spotify playlists and the m
 behind rain-streaked tinted glass.
 
 ## Get Lumen
-1. Open **https://bigwern35-ai.github.io/lumen/** in Edge or Chrome
-2. Click the **Install** icon at the right of the address bar (or Lumen's own "Install as app" button)
+**Windows app:** download **[Lumen-Windows.zip](../../releases/latest/download/Lumen-Windows.zip)**, unzip it, double-click
+`Lumen.exe`. It opens in its own window and always loads the newest version, so you never download it again.
 
-Lumen then opens in its own window from the Start menu and taskbar, and updates itself.
-Nothing to download, so antivirus has nothing to flag.
+**Or without downloading anything:** open **https://bigwern35-ai.github.io/lumen/** in Edge or Chrome and click
+the **Install** icon in the address bar.
 
 ## Features
 - Spotify: sign in, your playlists, Liked Songs, search, playback (Spotify Premium needed to play)
@@ -34,6 +34,10 @@ Spotify keeps personal apps in development mode: the app owner adds each friend'
 `R` repeat · `E` equalizer · `P` mini player · `N` full screen · `/` search · `?` all shortcuts
 
 ## Building
+Windows app (`app/LumenApp.cs`, a WebView2 window): unzip the `Microsoft.Web.WebView2` NuGet package, then
+`powershell -ExecutionPolicy Bypass -File app\build.ps1 -WebView2Package <that folder>` → `dist\Lumen-Windows.zip`.
+
+Web app / updates:
 `powershell -ExecutionPolicy Bypass -File exe\build.ps1 -UpdateBase https://raw.githubusercontent.com/bigwern35-ai/lumen/main/publish/app/`
 
 To ship an update: raise `APP_VERSION` in `Lumen/index.html`, run the build, commit and push.
