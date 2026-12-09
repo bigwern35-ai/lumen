@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -162,7 +162,7 @@ header h1{font-size:22px;font-weight:700;margin-right:auto;white-space:nowrap;ov
 .tile .art,.tile .ph{width:64px;height:64px;border-radius:0;flex:none;margin:0;box-shadow:4px 0 14px -6px rgba(0,0,0,.5)}
 .tile b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph.liked,.art.liked{background:linear-gradient(135deg,#5b3df5,#9fd3c7);display:grid;place-items:center}
-.ph.liked::after,.art.liked::after{content:'â™¥';color:#fff;font-size:26px}
+.ph.liked::after,.art.liked::after{content:'♥';color:#fff;font-size:26px}
 .playbtn{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#0b0d16;display:grid;place-items:center;flex:none;
   opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;box-shadow:0 8px 18px -6px rgba(0,0,0,.6)}
 .playbtn svg{width:20px;height:20px;fill:currentColor}
@@ -365,6 +365,11 @@ kbd{font:600 12px/1 Consolas,monospace;background:rgba(255,255,255,.1);border:1p
   <div class="top"><h3>Equalizer</h3><label class="switch">On<input type="checkbox" id="eqOn"></label></div>
   <select class="field sel" id="eqPreset" style="margin:0"></select>
   <div class="eq-bands" id="eqBands"></div>
+  <label class="toggle">Vocals<select class="field sel" id="eqMode" style="margin:0;width:auto;flex:none">
+    <option value="normal">Normal</option>
+    <option value="karaoke">Remove vocals (karaoke)</option>
+    <option value="vocals">Vocals focus</option>
+  </select></label>
   <label class="toggle">Volume leveler (evens out loud and quiet songs)<input type="checkbox" id="eqLevel"></label>
   <p class="small" id="eqNote">Spotify's audio is copy-protected, so no browser-based player can change it. The equalizer shapes songs from this PC.</p>
 </div>
@@ -372,10 +377,10 @@ kbd{font:600 12px/1 Consolas,monospace;background:rgba(255,255,255,.1);border:1p
   <h2>Shortcuts</h2>
   <dl>
     <dt><kbd>Space</kbd><kbd>K</kbd></dt><dd>Play / pause</dd>
-    <dt><kbd>â†’</kbd> <kbd>â†’</kbd></dt><dd>Double-tap: next song (single tap: forward 5 s)</dd>
-    <dt><kbd>â†</kbd> <kbd>â†</kbd></dt><dd>Double-tap: previous song (single tap: back 5 s)</dd>
-    <dt><kbd>Ctrl</kbd><kbd>â†’</kbd> / <kbd>â†</kbd></dt><dd>Next / previous song</dd>
-    <dt><kbd>â†‘</kbd><kbd>â†“</kbd></dt><dd>Volume up / down</dd>
+    <dt><kbd>→</kbd> <kbd>→</kbd></dt><dd>Double-tap: next song (single tap: forward 5 s)</dd>
+    <dt><kbd>←</kbd> <kbd>←</kbd></dt><dd>Double-tap: previous song (single tap: back 5 s)</dd>
+    <dt><kbd>Ctrl</kbd><kbd>→</kbd> / <kbd>←</kbd></dt><dd>Next / previous song</dd>
+    <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Volume up / down</dd>
     <dt><kbd>M</kbd></dt><dd>Mute</dd>
     <dt><kbd>S</kbd> <kbd>R</kbd></dt><dd>Shuffle / repeat</dd>
     <dt><kbd>F</kbd></dt><dd>Favourite the current song (songs from this PC)</dd>
@@ -383,9 +388,9 @@ kbd{font:600 12px/1 Consolas,monospace;background:rgba(255,255,255,.1);border:1p
     <dt><kbd>E</kbd></dt><dd>Equalizer (presets incl. Bass boost and Mega bass)</dd>
     <dt><kbd>P</kbd></dt><dd>Mini player (stays on top of other windows)</dd>
     <dt><kbd>/</kbd></dt><dd>Search</dd>
-    <dt><kbd>?</kbd></dt><dd>This list Â· <kbd>Esc</kbd> closes</dd>
-    <dt><kbd>â¯</kbd></dt><dd>Keyboard media key works even when Lumen is in the background. Double-tap = next, triple-tap = previous</dd>
-    <dt><kbd>â­</kbd><kbd>â®</kbd></dt><dd>Media next / previous keys</dd>
+    <dt><kbd>?</kbd></dt><dd>This list · <kbd>Esc</kbd> closes</dd>
+    <dt><kbd>⏯</kbd></dt><dd>Keyboard media key works even when Lumen is in the background. Double-tap = next, triple-tap = previous</dd>
+    <dt><kbd>⏭</kbd><kbd>⏮</kbd></dt><dd>Media next / previous keys</dd>
   </dl>
   <p class="small">Right-click any song for Play next and Add to queue.</p>
 </div></div>
@@ -429,7 +434,7 @@ const spActive = () => !!(current() && current().sp);
 const dec = (bytes, enc) => {
   let label = ['windows-1252', 'utf-16le', 'utf-16be', 'utf-8'][enc] || 'utf-8';
   if (enc === 1 && bytes[0] === 0xFE && bytes[1] === 0xFF) label = 'utf-16be';
-  return new TextDecoder(label).decode(bytes).replace(/^ï»¿/, '').split('\0')[0].trim();
+  return new TextDecoder(label).decode(bytes).replace(/^﻿/, '').split('\0')[0].trim();
 };
 const syncsafe = (b, i) => (b[i] << 21) | (b[i+1] << 14) | (b[i+2] << 7) | b[i+3];
 async function readTags(file){
@@ -539,7 +544,7 @@ async function openFolder(){
   try {
     const dir = await window.showDirectoryPicker({ id: 'lumen-music', mode: 'read' });
     await idb.set('dir', dir);
-    resetLibrary(); toast('Scanning ' + dir.name + 'â€¦');
+    resetLibrary(); toast('Scanning ' + dir.name + '…');
     await scanDir(dir); libraryChanged();
   } catch (e) { if (e.name !== 'AbortError') toast('Could not open that folder'); }
 }
@@ -548,7 +553,7 @@ let savedDir = null;
 async function reconnect(){
   try {
     if (await savedDir.requestPermission({ mode: 'read' }) !== 'granted') return;
-    savedDir.ok = true; toast('Scanning ' + savedDir.name + 'â€¦');
+    savedDir.ok = true; toast('Scanning ' + savedDir.name + '…');
     await scanDir(savedDir); libraryChanged();
   } catch { toast('That folder is not available any more'); }
 }
@@ -824,7 +829,7 @@ function render(){
     const loading = isSp && !SP.tracks.has(S.sub.key);
     const total = all.reduce((s, t) => s + (t.dur || 0), 0);
     html += `<div class="hero">${art(lead, true)}<div><small>${label}</small><h2>${esc($('#title').textContent)}</h2>
-      <p>${loading ? 'Loadingâ€¦' : all.length + ' songs' + (total ? ' Â· ' + Math.round(total / 60000) + ' min' : '')}</p>
+      <p>${loading ? 'Loading…' : all.length + ' songs' + (total ? ' · ' + Math.round(total / 60000) + ' min' : '')}</p>
       <button class="pill" data-act="playall"><svg viewBox="0 0 24 24">${PLAY}</svg>Play</button>
       <button class="pill ghost" data-act="shuffleall">Shuffle</button></div></div>`;
     if (loading) { c.innerHTML = html; return; }
@@ -836,7 +841,7 @@ function render(){
 
   const cur = current();
   const row = (t, i) => `<div class="row${cur && cur.id === t.id ? ' playing' : ''}" data-i="${i}">
-    <span class="num">${cur && cur.id === t.id && !isPaused() ? 'â™ª' : i + 1}</span>
+    <span class="num">${cur && cur.id === t.id && !isPaused() ? '♪' : i + 1}</span>
     <div class="main">${art(t)}<div style="min-width:0"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div></div>
     <span class="al">${esc(t.album)}</span><span class="d">${t.dur ? fmt(t.dur / 1000) : ''}</span>
     ${t.sp ? '<span></span>' : `<button class="icon-btn like${S.liked.has(t.id) ? ' on' : ''}" data-like="${esc(t.id)}" title="Favourite">${HEART}</button>`}</div>`;
@@ -965,11 +970,11 @@ function toggle(){
 function updateNow(){
   const t = current();
   $('#np-title').textContent = t ? t.title : 'Nothing playing';
-  $('#np-artist').textContent = t ? t.artist + (t.album ? ' Â· ' + t.album : '') : 'Pick something to play';
+  $('#np-artist').textContent = t ? t.artist + (t.album ? ' · ' + t.album : '') : 'Pick something to play';
   $('#np-art').outerHTML = art(t).replace('class="art"', 'class="art" id="np-art"');
   $('#np-like').hidden = !t || !!t.sp;
   $('#np-like').classList.toggle('on', !!t && S.liked.has(t.id));
-  document.title = t ? t.title + ' Â· ' + t.artist : 'Lumen';
+  document.title = t ? t.title + ' · ' + t.artist : 'Lumen';
   if (t && $('#ambient').checked) ambient(t.cover);
   if ('mediaSession' in navigator && t)
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album, artwork: (t.big || t.cover) ? [{ src: t.big || t.cover }] : [] });
@@ -983,7 +988,7 @@ function syncPlayIcon(){
   if (spActive() && !isPaused()) keep.play().catch(() => {}); else keep.pause();
   if (typeof miniSync === 'function') miniSync();
   const r = document.querySelector('.row.playing .num');
-  if (r) r.textContent = isPaused() ? +r.parentNode.dataset.i + 1 : 'â™ª';
+  if (r) r.textContent = isPaused() ? +r.parentNode.dataset.i + 1 : '♪';
 }
 const setRange = (el, f) => el.style.setProperty('--p', (f * 100) + '%');
 let seeking = false;
@@ -1073,8 +1078,8 @@ function mediaKey(action){
   tapT = setTimeout(() => {
     const n = taps; taps = 0;
     if (n === 1) setPlaying(tapWant);
-    else if (n === 2) { next(true); toast('â­ Next'); }
-    else { prev(); toast('â® Previous'); }
+    else if (n === 2) { next(true); toast('⏭ Next'); }
+    else { prev(); toast('⏮ Previous'); }
   }, 380);
 }
 if ('mediaSession' in navigator) {
@@ -1117,7 +1122,7 @@ function sleepCheck(){ if (sleepEnd) { sleepEnd = false; $('#sleep').value = '0'
 /* full-screen now playing */
 function renderFull(){
   const t = current();
-  $('#full').innerHTML = t ? `${art(t, true)}<div><h2>${esc(t.title)}</h2><p>${esc(t.artist)}${t.album ? ' Â· ' + esc(t.album) : ''}</p></div>
+  $('#full').innerHTML = t ? `${art(t, true)}<div><h2>${esc(t.title)}</h2><p>${esc(t.artist)}${t.album ? ' · ' + esc(t.album) : ''}</p></div>
                               ${t.sp ? '' : '<canvas id="viz" width="560" height="80"></canvas>'}`
                            : `<div><h2>Nothing playing</h2><p>Pick a song first</p></div>`;
   if (t && !t.sp && $('#full').classList.contains('open')) vizStart();
@@ -1204,8 +1209,8 @@ document.addEventListener('keydown', e => {
   const vol = d => { const v = Math.max(0, Math.min(100, +$('#vol').value + d)); setVol(v); toast('Volume ' + v + '%'); };
   const act = {
     ' ': toggle, k: toggle,
-    ArrowRight: () => e.ctrlKey || e.shiftKey ? next(true) : dbl ? (next(true), toast('â­ Next')) : seekBy(5),
-    ArrowLeft:  () => e.ctrlKey || e.shiftKey ? prev() : dbl ? (prev(), toast('â® Previous')) : seekBy(-5),
+    ArrowRight: () => e.ctrlKey || e.shiftKey ? next(true) : dbl ? (next(true), toast('⏭ Next')) : seekBy(5),
+    ArrowLeft:  () => e.ctrlKey || e.shiftKey ? prev() : dbl ? (prev(), toast('⏮ Previous')) : seekBy(-5),
     ArrowUp: () => vol(5), ArrowDown: () => vol(-5),
     m: () => $('#btn-mute').click(), s: () => $('#btn-shuffle').click(), r: () => $('#btn-repeat').click(),
     f: () => { const t = current(); if (t && !t.sp) { toggleLike(t.id); toast(S.liked.has(t.id) ? 'Added to favourites' : 'Removed from favourites'); } },
@@ -1276,7 +1281,7 @@ function applyTheme(name){
 }
 $('#themes').innerHTML = Object.entries(THEMES).map(([k, v]) => v
   ? `<button class="theme" data-t="${k}" style="background:linear-gradient(135deg,${v[0]},${v[1]},${v[2]})">${k}</button>`
-  : `<button class="theme" data-t="image" style="background:#2a2838">Your pictureâ€¦</button>`).join('');
+  : `<button class="theme" data-t="image" style="background:#2a2838">Your picture…</button>`).join('');
 $('#themes').onclick = e => {
   const b = e.target.closest('.theme'); if (!b) return;
   if (b.dataset.t !== 'image') { applyTheme(b.dataset.t); if ($('#ambient').checked) updateNow(); return; }
@@ -1571,13 +1576,30 @@ const EQ_PRESETS = {
   'Small speakers': [5, 4, 2, 0, -1, -2]
 };
 const EQ = { ctx: null, f: [], gains: store.get('eqGains', [0, 0, 0, 0, 0, 0]), on: store.get('eqOn', false),
-             level: store.get('eqLevel', false), preset: store.get('eqPreset', 'Flat') };
+             level: store.get('eqLevel', false), preset: store.get('eqPreset', 'Flat'), mode: store.get('eqMode', 'normal') };
 function eqBuild(){
   if (EQ.ctx) return true;
   try {
     const ctx = EQ.ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' });
-    let n = ctx.createMediaElementSource(audio);
-    EQ.f = EQ_BANDS.map((hz, i) => {
+    const src = ctx.createMediaElementSource(audio);
+    // vocal modes: lead vocals are usually mixed dead-centre (same in left and right), so
+    // left minus right cancels them (karaoke); the centre filtered to the voice range brings them forward
+    const mix = ctx.createGain(), sp = ctx.createChannelSplitter(2);
+    src.connect(sp);
+    const M = EQ.modeG = { normal: ctx.createGain(), kar: ctx.createGain(), bass: ctx.createGain(), voc: ctx.createGain() };
+    src.connect(M.normal).connect(mix);
+    const side = ctx.createGain(), inv = ctx.createGain(); inv.gain.value = -1;
+    sp.connect(side, 0); sp.connect(inv, 1); inv.connect(side);
+    side.connect(M.kar).connect(mix);
+    const mid = ctx.createGain(); mid.gain.value = .5; sp.connect(mid, 0); sp.connect(mid, 1);
+    const blp = ctx.createBiquadFilter(); blp.type = 'lowpass'; blp.frequency.value = 140;   // keep kick + bass in karaoke
+    mid.connect(blp).connect(M.bass).connect(mix);
+    const vhp = ctx.createBiquadFilter(); vhp.type = 'highpass'; vhp.frequency.value = 180; vhp.Q.value = .8;
+    const vlp = ctx.createBiquadFilter(); vlp.type = 'lowpass'; vlp.frequency.value = 6500;
+    const vpk = ctx.createBiquadFilter(); vpk.type = 'peaking'; vpk.frequency.value = 2500; vpk.gain.value = 4; vpk.Q.value = .8;
+    mid.connect(vhp); vhp.connect(vlp); vlp.connect(vpk); vpk.connect(M.voc); M.voc.connect(mix);
+    let n = mix;
+    EQ.f =EQ_BANDS.map((hz, i) => {
       const b = ctx.createBiquadFilter();
       b.type = i === 0 ? 'lowshelf' : i === 5 ? 'highshelf' : 'peaking';
       // shelves sit past their label so the whole range gets the full boost (a shelf only gives half its gain at its corner)
@@ -1595,9 +1617,11 @@ function eqBuild(){
   } catch { EQ.ctx = null; return false; }
 }
 function eqApply(){
-  if (!EQ.on && !EQ.level && !EQ.ctx) return;
+  if (!EQ.on && !EQ.level && EQ.mode === 'normal' && !EQ.ctx) return;
   if (!eqBuild()) return toast('Equalizer is not available in this window');
   const t = EQ.ctx.currentTime, g = EQ.on ? EQ.gains : [0, 0, 0, 0, 0, 0];
+  const mg = { normal: [1, 0, 0, 0], karaoke: [0, 1, 1, 0], vocals: [0, 0, 0, 1.6] }[EQ.mode] || [1, 0, 0, 0];
+  ['normal', 'kar', 'bass', 'voc'].forEach((k, i) => EQ.modeG[k].gain.setTargetAtTime(mg[i], t, .05));
   EQ.f.forEach((b, i) => b.gain.setTargetAtTime(g[i], t, .03));
   EQ.pre.gain.setTargetAtTime(Math.pow(10, -Math.max(0, ...g) * .15 / 20), t, .03);   // a little headroom; the limiter does the rest
   const L = EQ.lev;
@@ -1612,7 +1636,7 @@ $('#eqPreset').innerHTML = Object.keys(EQ_PRESETS).map(k => `<option>${k}</optio
 $('#eqBands').innerHTML = EQ_LABELS.map((l, i) =>
   `<div><b id="eqv${i}"></b><input type="range" class="vrange" min="-12" max="15" step="0.5" data-b="${i}" aria-label="${l} Hz"><span>${l}</span></div>`).join('');
 function eqSync(){
-  $('#eqOn').checked = EQ.on; $('#eqLevel').checked = EQ.level; $('#eqPreset').value = EQ.preset;
+  $('#eqOn').checked = EQ.on; $('#eqLevel').checked = EQ.level; $('#eqPreset').value = EQ.preset; $('#eqMode').value = EQ.mode;
   eqEl.classList.toggle('off', !EQ.on);
   document.querySelectorAll('#eqBands input').forEach((r, i) => {
     r.value = EQ.gains[i]; r.style.setProperty('--p', ((EQ.gains[i] + 12) / 27 * 100) + '%');
@@ -1636,6 +1660,11 @@ $('#eqBands').addEventListener('input', e => {
 });
 $('#eqOn').onchange = e => { EQ.on = e.target.checked; eqChanged(); };
 $('#eqLevel').onchange = e => { EQ.level = e.target.checked; eqChanged(); };
+$('#eqMode').onchange = e => {
+  EQ.mode = e.target.value; store.set('eqMode', EQ.mode); eqSync(); eqApply();
+  if (spActive()) toast('Vocal modes work on songs from this PC, not Spotify');
+  else if (EQ.mode !== 'normal') toast(EQ.mode === 'karaoke' ? 'Karaoke on: works best on studio songs with centred vocals' : 'Vocals focus on');
+};
 function toggleEq(force){
   const open = force ?? !eqEl.classList.contains('open');
   if (open) { eqSync(); if (spActive()) toast('Heads up: the equalizer can\'t change Spotify songs, only songs from this PC'); }
@@ -1800,12 +1829,12 @@ function vizStart(){
    Lumen.exe downloads new versions in the background. The page checks the version it is
    being served; when a newer one has arrived it reloads by itself if nothing is playing,
    or shows an "Update ready" button so your music isn't interrupted. */
-const APP_VERSION = 7;
+const APP_VERSION = 8;
 async function checkUpdate(){
   try {
     const j = await (await fetch('version.json', { cache: 'no-store' })).json();
     if (!(j.version > APP_VERSION)) return;
-    if (!current() || isPaused()) { toast('Updating Lumenâ€¦'); setTimeout(() => location.reload(), 800); return; }
+    if (!current() || isPaused()) { toast('Updating Lumen…'); setTimeout(() => location.reload(), 800); return; }
     if ($('#btn-update')) return;
     const b = document.createElement('button');
     b.className = 'side-btn'; b.id = 'btn-update'; b.style.color = 'var(--accent)';
