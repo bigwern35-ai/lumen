@@ -1,7 +1,7 @@
 {
-    "version":  6,
+    "version":  7,
     "files":  {
-                  "index.html":  "8e262baeac345442dc1cc6aefad7db2baf5921eec9694eecd972a4a2778df4bf",
+                  "index.html":  "45f507cc9e4e8809140e3704e6e14602ce4d00b37ee6f1b4cfddc1d0b1332054",
                   "sw.js":  "b388982e09470f00db649659f83ba57128636f1bd98aeee5732ad0eb6e122bbb",
                   "manifest.webmanifest":  "43cf38842c7360457c65a88a9a81ec6c4673c0ea059670b4916bdaa14bb210f4",
                   "icon-192.png":  "33579eaec28409f9301eecd6ac03456e14976563282f87b25999ecf424293d6b",
