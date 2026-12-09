@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -152,6 +152,30 @@ header h1{font-size:22px;font-weight:700;margin-right:auto;white-space:nowrap;ov
 .art{width:42px;height:42px;border-radius:8px;flex:none;background:linear-gradient(135deg,var(--c1),var(--c2));background-size:cover;background-position:center;display:grid;place-items:center;color:rgba(255,255,255,.7)}
 .art svg{width:45%;height:45%}
 
+/* home */
+.home{padding:6px 8px 20px}
+.home .hi{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.5px;margin:6px 4px 16px}
+.quick{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-bottom:10px}
+.tile{display:flex;align-items:center;gap:12px;height:64px;padding-right:10px;border-radius:10px;overflow:hidden;text-align:left;
+  background:rgba(255,255,255,.07);transition:background .15s;position:relative;min-width:0}
+.tile:hover{background:rgba(255,255,255,.14)}
+.tile .art,.tile .ph{width:64px;height:64px;border-radius:0;flex:none;margin:0;box-shadow:4px 0 14px -6px rgba(0,0,0,.5)}
+.tile b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph.liked,.art.liked{background:linear-gradient(135deg,#5b3df5,#9fd3c7);display:grid;place-items:center}
+.ph.liked::after,.art.liked::after{content:'â™¥';color:#fff;font-size:26px}
+.playbtn{width:40px;height:40px;border-radius:50%;background:var(--accent);color:#0b0d16;display:grid;place-items:center;flex:none;
+  opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;box-shadow:0 8px 18px -6px rgba(0,0,0,.6)}
+.playbtn svg{width:20px;height:20px;fill:currentColor}
+.tile:hover .playbtn,.card:hover .playbtn,.playbtn:focus-visible{opacity:1;transform:none}
+.card{position:relative}
+.card .playbtn{position:absolute;right:20px;top:calc(100% - 96px)}
+.shelf-h{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 4px}
+.shelf-h h3{font-size:20px;font-weight:800;letter-spacing:-.3px}
+.shelf-h button{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.shelf-h button:hover{color:var(--text)}
+.shelf{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(150px,170px);gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.shelf .card .art.round{border-radius:50%}
+
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px;padding:8px}
 .card{padding:12px;border-radius:14px;text-align:left;transition:background .15s;min-width:0}
 .card:hover{background:var(--hover)}
@@ -256,7 +280,8 @@ kbd{font:600 12px/1 Consolas,monospace;background:rgba(255,255,255,.1);border:1p
 <div id="app">
   <aside class="glass">
     <div class="brand"><i></i>Lumen</div>
-    <button class="nav on" data-view="songs"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg><span class="l">Songs</span><span class="n" id="n-songs"></span></button>
+    <button class="nav on" data-view="home"><svg viewBox="0 0 24 24"><path d="M12 3 2 11.5h3V21h5.5v-6h3v6H19v-9.5h3z"/></svg><span class="l">Home</span></button>
+    <button class="nav" data-view="songs"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg><span class="l">Songs</span><span class="n" id="n-songs"></span></button>
     <button class="nav" data-view="albums"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 14.5a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9zm0-5.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg><span class="l">Albums</span><span class="n" id="n-albums"></span></button>
     <button class="nav" data-view="liked"><svg viewBox="0 0 24 24"><path d="M12 21.4 10.6 20C5.4 15.4 2 12.3 2 8.5 2 5.4 4.4 3 7.5 3c1.7 0 3.4.8 4.5 2.1A6 6 0 0 1 16.5 3C19.6 3 22 5.4 22 8.5c0 3.8-3.4 6.9-8.6 11.5L12 21.4z"/></svg><span class="l">Favourites</span><span class="n" id="n-liked"></span></button>
     <button class="nav" data-view="queue"><svg viewBox="0 0 24 24"><path d="M3 6h13v2H3zm0 5h13v2H3zm0 5h9v2H3zm15-3v-2h-2v4.3A3 3 0 1 0 18 19v-6h3v-2h-3z"/></svg><span class="l">Up next</span></button>
@@ -347,10 +372,10 @@ kbd{font:600 12px/1 Consolas,monospace;background:rgba(255,255,255,.1);border:1p
   <h2>Shortcuts</h2>
   <dl>
     <dt><kbd>Space</kbd><kbd>K</kbd></dt><dd>Play / pause</dd>
-    <dt><kbd>→</kbd> <kbd>→</kbd></dt><dd>Double-tap: next song (single tap: forward 5 s)</dd>
-    <dt><kbd>←</kbd> <kbd>←</kbd></dt><dd>Double-tap: previous song (single tap: back 5 s)</dd>
-    <dt><kbd>Ctrl</kbd><kbd>→</kbd> / <kbd>←</kbd></dt><dd>Next / previous song</dd>
-    <dt><kbd>↑</kbd><kbd>↓</kbd></dt><dd>Volume up / down</dd>
+    <dt><kbd>â†’</kbd> <kbd>â†’</kbd></dt><dd>Double-tap: next song (single tap: forward 5 s)</dd>
+    <dt><kbd>â†</kbd> <kbd>â†</kbd></dt><dd>Double-tap: previous song (single tap: back 5 s)</dd>
+    <dt><kbd>Ctrl</kbd><kbd>â†’</kbd> / <kbd>â†</kbd></dt><dd>Next / previous song</dd>
+    <dt><kbd>â†‘</kbd><kbd>â†“</kbd></dt><dd>Volume up / down</dd>
     <dt><kbd>M</kbd></dt><dd>Mute</dd>
     <dt><kbd>S</kbd> <kbd>R</kbd></dt><dd>Shuffle / repeat</dd>
     <dt><kbd>F</kbd></dt><dd>Favourite the current song (songs from this PC)</dd>
@@ -358,9 +383,9 @@ kbd{font:600 12px/1 Consolas,monospace;background:rgba(255,255,255,.1);border:1p
     <dt><kbd>E</kbd></dt><dd>Equalizer (presets incl. Bass boost and Mega bass)</dd>
     <dt><kbd>P</kbd></dt><dd>Mini player (stays on top of other windows)</dd>
     <dt><kbd>/</kbd></dt><dd>Search</dd>
-    <dt><kbd>?</kbd></dt><dd>This list · <kbd>Esc</kbd> closes</dd>
-    <dt><kbd>⏯</kbd></dt><dd>Keyboard media key works even when Lumen is in the background. Double-tap = next, triple-tap = previous</dd>
-    <dt><kbd>⏭</kbd><kbd>⏮</kbd></dt><dd>Media next / previous keys</dd>
+    <dt><kbd>?</kbd></dt><dd>This list Â· <kbd>Esc</kbd> closes</dd>
+    <dt><kbd>â¯</kbd></dt><dd>Keyboard media key works even when Lumen is in the background. Double-tap = next, triple-tap = previous</dd>
+    <dt><kbd>â­</kbd><kbd>â®</kbd></dt><dd>Media next / previous keys</dd>
   </dl>
   <p class="small">Right-click any song for Play next and Add to queue.</p>
 </div></div>
@@ -391,7 +416,7 @@ const idb = (() => {
 
 const S = {
   tracks: [], byId: new Map(),
-  view: 'songs', sub: null,            // sub: {type:'album'|'sp', key, name}
+  view: 'home', sub: null, recent: store.get('recent', []),           // sub: {type:'album'|'sp', key, name}
   queue: [], qi: -1,
   shuffle: store.get('shuffle', false), repeat: store.get('repeat', 'off'),
   liked: new Set(store.get('liked', [])), q: '',
@@ -404,7 +429,7 @@ const spActive = () => !!(current() && current().sp);
 const dec = (bytes, enc) => {
   let label = ['windows-1252', 'utf-16le', 'utf-16be', 'utf-8'][enc] || 'utf-8';
   if (enc === 1 && bytes[0] === 0xFE && bytes[1] === 0xFF) label = 'utf-16be';
-  return new TextDecoder(label).decode(bytes).replace(/^﻿/, '').split('\0')[0].trim();
+  return new TextDecoder(label).decode(bytes).replace(/^ï»¿/, '').split('\0')[0].trim();
 };
 const syncsafe = (b, i) => (b[i] << 21) | (b[i+1] << 14) | (b[i+2] << 7) | b[i+3];
 async function readTags(file){
@@ -514,7 +539,7 @@ async function openFolder(){
   try {
     const dir = await window.showDirectoryPicker({ id: 'lumen-music', mode: 'read' });
     await idb.set('dir', dir);
-    resetLibrary(); toast('Scanning ' + dir.name + '…');
+    resetLibrary(); toast('Scanning ' + dir.name + 'â€¦');
     await scanDir(dir); libraryChanged();
   } catch (e) { if (e.name !== 'AbortError') toast('Could not open that folder'); }
 }
@@ -523,7 +548,7 @@ let savedDir = null;
 async function reconnect(){
   try {
     if (await savedDir.requestPermission({ mode: 'read' }) !== 'granted') return;
-    savedDir.ok = true; toast('Scanning ' + savedDir.name + '…');
+    savedDir.ok = true; toast('Scanning ' + savedDir.name + 'â€¦');
     await scanDir(savedDir); libraryChanged();
   } catch { toast('That folder is not available any more'); }
 }
@@ -593,7 +618,7 @@ async function spConnect(){
   try {
     SP.me = await api('/me');
     SP.lists = (await pages('/me/playlists?limit=50')).filter(Boolean);
-    renderSide(); loadSDK();
+    renderSide(); render(); loadSDK();
   } catch (e) { toast('Could not reach Spotify: ' + e.message); renderSide(); }
 }
 function spLogout(){
@@ -604,7 +629,16 @@ function spLogout(){
 }
 async function openSpList(id, name){
   S.sub = { type: 'sp', key: id, name }; $('#content').scrollTop = 0; render(); renderSide();
-  if (SP.tracks.has(id)) return;
+  await fetchSpList(id);
+  if (S.sub && S.sub.key === id) render();
+}
+// play a playlist straight from a Home tile, without leaving Home (like the green play button)
+async function playSpList(id){
+  const ts = await fetchSpList(id);
+  if (ts.length) playList(ts, 0); else if (SP.tracks.has(id)) toast('That playlist is empty');
+}
+async function fetchSpList(id){
+  if (SP.tracks.has(id)) return SP.tracks.get(id);
   try {
     let items;
     if (id === 'liked') items = await pages('/me/tracks?limit=50');
@@ -615,7 +649,7 @@ async function openSpList(id, name){
     SP.tracks.set(id, []);
     toast(e.status === 403 ? 'Spotify only lets personal apps open playlists you own or collaborate on' : 'Could not load playlist: ' + e.message);
   }
-  if (S.sub && S.sub.key === id) render();
+  return SP.tracks.get(id);
 }
 function loadSDK(){
   if (SP.player || document.getElementById('sp-sdk')) return;
@@ -745,13 +779,15 @@ function render(){
   $('#n-albums').textContent = S.tracks.length ? new Set(S.tracks.map(t => t.album)).size : '';
   document.querySelectorAll('aside > .nav').forEach(b => b.classList.toggle('on', !S.sub && b.dataset.view === S.view));
   $('#btn-back').hidden = !(S.sub && S.sub.type === 'album');
-  const titles = { songs: 'Songs', albums: 'Albums', liked: 'Favourites', queue: 'Up next' };
+  const titles = { home: 'Home', songs: 'Songs', albums: 'Albums', liked: 'Favourites', queue: 'Up next' };
   $('#title').textContent = S.sub ? (S.sub.name || S.sub.key) : titles[S.view];
   $('#q').placeholder = SP.tok ? 'Search Spotify and your music' : 'Search your music';
 
   let html = '';
   if (savedDir && !savedDir.ok && !S.tracks.length && !S.sub)
     html += `<div class="banner">Your music folder <b>${esc(savedDir.name)}</b> is ready to reload<button class="pill" data-act="reconnect">Reload</button></div>`;
+
+  if (!S.sub && S.view === 'home') { c.innerHTML = html + renderHome(); return; }
 
   const isSp = S.sub && S.sub.type === 'sp';
   const spHits = !S.sub && S.view === 'songs' && S.q && SP.searchQ ? SP.search : [];
@@ -788,7 +824,7 @@ function render(){
     const loading = isSp && !SP.tracks.has(S.sub.key);
     const total = all.reduce((s, t) => s + (t.dur || 0), 0);
     html += `<div class="hero">${art(lead, true)}<div><small>${label}</small><h2>${esc($('#title').textContent)}</h2>
-      <p>${loading ? 'Loading…' : all.length + ' songs' + (total ? ' · ' + Math.round(total / 60000) + ' min' : '')}</p>
+      <p>${loading ? 'Loadingâ€¦' : all.length + ' songs' + (total ? ' Â· ' + Math.round(total / 60000) + ' min' : '')}</p>
       <button class="pill" data-act="playall"><svg viewBox="0 0 24 24">${PLAY}</svg>Play</button>
       <button class="pill ghost" data-act="shuffleall">Shuffle</button></div></div>`;
     if (loading) { c.innerHTML = html; return; }
@@ -800,7 +836,7 @@ function render(){
 
   const cur = current();
   const row = (t, i) => `<div class="row${cur && cur.id === t.id ? ' playing' : ''}" data-i="${i}">
-    <span class="num">${cur && cur.id === t.id && !isPaused() ? '♪' : i + 1}</span>
+    <span class="num">${cur && cur.id === t.id && !isPaused() ? 'â™ª' : i + 1}</span>
     <div class="main">${art(t)}<div style="min-width:0"><div class="t">${esc(t.title)}</div><div class="a">${esc(t.artist)}</div></div></div>
     <span class="al">${esc(t.album)}</span><span class="d">${t.dur ? fmt(t.dur / 1000) : ''}</span>
     ${t.sp ? '<span></span>' : `<button class="icon-btn like${S.liked.has(t.id) ? ' on' : ''}" data-like="${esc(t.id)}" title="Favourite">${HEART}</button>`}</div>`;
@@ -810,6 +846,74 @@ function render(){
     if (local.length) html += `<div class="label">On this PC</div>` + local.map((t, j) => row(t, j + spHits.length)).join('');
   } else html += head + shown.map(row).join('');
   c.innerHTML = html;
+}
+
+/* =================== home =================== */
+function recentPlayable(){
+  // Spotify songs are stored whole; songs from this PC only play while their folder is loaded
+  return S.recent.map(r => r.sp ? r : S.tracks.find(t => t.id === r.id)).filter(Boolean);
+}
+function addRecent(t){
+  if (!t) return;
+  const item = t.sp ? { sp: true, id: t.id, uri: t.uri, title: t.title, artist: t.artist, album: t.album, cover: t.cover, big: t.big, dur: t.dur }
+                    : { id: t.id };
+  S.recent = [item, ...S.recent.filter(r => r.id !== t.id)].slice(0, 16);
+  store.set('recent', S.recent);
+}
+function renderHome(){
+  const h = new Date().getHours();
+  const hi = h < 5 ? 'Good night' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
+  const name = SP.me && (SP.me.display_name || '').split(' ')[0];
+  const plImg = p => p.images && p.images.length ? p.images[0].url : '';
+  const recent = recentPlayable();
+  const albums = [];
+  if (S.tracks.length) {
+    const m = new Map();
+    for (const t of S.tracks) if (!m.has(t.album)) m.set(t.album, t); else if (!m.get(t.album).cover && t.cover) m.set(t.album, t);
+    albums.push(...[...m.values()].slice(0, 20));
+  }
+
+  // quick picks: Liked Songs + top playlists (Spotify), or albums from this PC
+  const quick = [];
+  if (SP.tok) {
+    quick.push(`<button class="tile" data-pl="liked" data-name="Liked Songs"><span class="ph liked"></span><b>Liked Songs</b>
+      <span class="playbtn" data-playpl="liked" role="button" aria-label="Play Liked Songs"><svg viewBox="0 0 24 24">${PLAY}</svg></span></button>`);
+    for (const p of SP.lists.slice(0, 7)) quick.push(`<button class="tile" data-pl="${esc(p.id)}" data-name="${esc(p.name)}">${art({ cover: plImg(p) })}<b>${esc(p.name)}</b>
+      <span class="playbtn" data-playpl="${esc(p.id)}" role="button" aria-label="Play ${esc(p.name)}"><svg viewBox="0 0 24 24">${PLAY}</svg></span></button>`);
+  } else for (const t of albums.slice(0, 6)) quick.push(`<button class="tile" data-album="${esc(t.album)}">${art(t)}<b>${esc(t.album)}</b>
+      <span class="playbtn" data-playalbum="${esc(t.album)}" role="button" aria-label="Play ${esc(t.album)}"><svg viewBox="0 0 24 24">${PLAY}</svg></span></button>`);
+
+  if (!quick.length && !recent.length) {
+    return `<div class="empty"><div><h2>Your music, nothing else.</h2>
+      <p>Connect your Spotify account to play your playlists, or open a folder of music on this PC. No ads in the way, nothing heavy running in the background.</p>
+      <button class="pill" data-sp="login">Connect Spotify</button>
+      <button class="pill ghost" data-act="folder">${NOTE}Open music folder</button>
+      <div class="drop-hint">You can also drag audio files onto this window</div></div></div>`;
+  }
+
+  const card = (inner, attrs, title, sub, play) => `<button class="card" ${attrs}>${inner}${play}<b>${esc(title)}</b><span>${esc(sub)}</span></button>`;
+  let out = `<div class="home"><h2 class="hi">${hi}${name ? ', ' + esc(name) : ''}</h2>`;
+  if (quick.length) out += `<div class="quick">${quick.join('')}</div>`;
+  if (recent.length) out += `<div class="shelf-h"><h3>Recently played</h3></div><div class="shelf">${recent.map((t, i) =>
+      card(art(t, true), `data-recent="${i}"`, t.title, t.artist, `<span class="playbtn" data-recent="${i}" role="button" aria-label="Play"><svg viewBox="0 0 24 24">${PLAY}</svg></span>`)).join('')}</div>`;
+  if (SP.tok && SP.lists.length > 7) out += `<div class="shelf-h"><h3>Your playlists</h3></div><div class="shelf">${SP.lists.map(p =>
+      card(art({ cover: plImg(p) }, true), `data-pl="${esc(p.id)}" data-name="${esc(p.name)}"`, p.name, p.owner && p.owner.display_name || 'Playlist',
+        `<span class="playbtn" data-playpl="${esc(p.id)}" role="button" aria-label="Play"><svg viewBox="0 0 24 24">${PLAY}</svg></span>`)).join('')}</div>`;
+  if (albums.length && SP.tok) out += `<div class="shelf-h"><h3>On this PC</h3><button data-goview="albums">Show all</button></div><div class="shelf">${albums.map(t =>
+      card(art(t, true), `data-album="${esc(t.album)}"`, t.album, t.artist,
+        `<span class="playbtn" data-playalbum="${esc(t.album)}" role="button" aria-label="Play"><svg viewBox="0 0 24 24">${PLAY}</svg></span>`)).join('')}</div>`;
+  if (!SP.tok) out += `<div class="shelf-h"><h3>Spotify</h3></div><p class="small" style="margin:0 4px 10px">Connect your account to see your playlists here.</p>
+      <button class="pill" data-sp="login">Connect Spotify</button>`;
+  return out + '</div>';
+}
+// clicks on Home's play buttons (checked before the card's own "open" click)
+function homeClick(e){
+  const pp = e.target.closest('[data-playpl]'); if (pp) { playSpList(pp.dataset.playpl); return true; }
+  const pa = e.target.closest('[data-playalbum]');
+  if (pa) { const ts = S.tracks.filter(t => t.album === pa.dataset.playalbum); if (ts.length) playList(ts, 0, false); return true; }
+  const rc = e.target.closest('[data-recent]'); if (rc) { playList(recentPlayable(), +rc.dataset.recent, false); return true; }
+  const gv = e.target.closest('[data-goview]'); if (gv) { S.view = gv.dataset.goview; S.sub = null; render(); renderSide(); return true; }
+  return false;
 }
 
 /* =================== playback =================== */
@@ -828,6 +932,7 @@ async function load(i){
   if (i < 0 || i >= S.queue.length) return;
   S.qi = i;
   const t = S.queue[i];
+  addRecent(t);
   if (t.sp) { SP.st = null; updateNow(); render(); return spPlay(i); }
   if (SP.player && SP.st && !SP.st.paused) SP.player.pause();
   if (S.url) URL.revokeObjectURL(S.url);
@@ -860,11 +965,11 @@ function toggle(){
 function updateNow(){
   const t = current();
   $('#np-title').textContent = t ? t.title : 'Nothing playing';
-  $('#np-artist').textContent = t ? t.artist + (t.album ? ' · ' + t.album : '') : 'Pick something to play';
+  $('#np-artist').textContent = t ? t.artist + (t.album ? ' Â· ' + t.album : '') : 'Pick something to play';
   $('#np-art').outerHTML = art(t).replace('class="art"', 'class="art" id="np-art"');
   $('#np-like').hidden = !t || !!t.sp;
   $('#np-like').classList.toggle('on', !!t && S.liked.has(t.id));
-  document.title = t ? t.title + ' · ' + t.artist : 'Lumen';
+  document.title = t ? t.title + ' Â· ' + t.artist : 'Lumen';
   if (t && $('#ambient').checked) ambient(t.cover);
   if ('mediaSession' in navigator && t)
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: t.artist, album: t.album, artwork: (t.big || t.cover) ? [{ src: t.big || t.cover }] : [] });
@@ -878,7 +983,7 @@ function syncPlayIcon(){
   if (spActive() && !isPaused()) keep.play().catch(() => {}); else keep.pause();
   if (typeof miniSync === 'function') miniSync();
   const r = document.querySelector('.row.playing .num');
-  if (r) r.textContent = isPaused() ? +r.parentNode.dataset.i + 1 : '♪';
+  if (r) r.textContent = isPaused() ? +r.parentNode.dataset.i + 1 : 'â™ª';
 }
 const setRange = (el, f) => el.style.setProperty('--p', (f * 100) + '%');
 let seeking = false;
@@ -968,8 +1073,8 @@ function mediaKey(action){
   tapT = setTimeout(() => {
     const n = taps; taps = 0;
     if (n === 1) setPlaying(tapWant);
-    else if (n === 2) { next(true); toast('⏭ Next'); }
-    else { prev(); toast('⏮ Previous'); }
+    else if (n === 2) { next(true); toast('â­ Next'); }
+    else { prev(); toast('â® Previous'); }
   }, 380);
 }
 if ('mediaSession' in navigator) {
@@ -1012,7 +1117,7 @@ function sleepCheck(){ if (sleepEnd) { sleepEnd = false; $('#sleep').value = '0'
 /* full-screen now playing */
 function renderFull(){
   const t = current();
-  $('#full').innerHTML = t ? `${art(t, true)}<div><h2>${esc(t.title)}</h2><p>${esc(t.artist)}${t.album ? ' · ' + esc(t.album) : ''}</p></div>
+  $('#full').innerHTML = t ? `${art(t, true)}<div><h2>${esc(t.title)}</h2><p>${esc(t.artist)}${t.album ? ' Â· ' + esc(t.album) : ''}</p></div>
                               ${t.sp ? '' : '<canvas id="viz" width="560" height="80"></canvas>'}`
                            : `<div><h2>Nothing playing</h2><p>Pick a song first</p></div>`;
   if (t && !t.sp && $('#full').classList.contains('open')) vizStart();
@@ -1063,6 +1168,7 @@ $('#q').addEventListener('focus', () => { if (S.sub && S.sub.type === 'sp') retu
 
 function onClick(e){
   const sp = e.target.closest('[data-sp]'); if (sp) return spLogin();
+  if (homeClick(e)) return;
   const pl = e.target.closest('[data-pl]'); if (pl) return openSpList(pl.dataset.pl, pl.dataset.name);
   const like = e.target.closest('[data-like]'); if (like) return toggleLike(like.dataset.like);
   const act = e.target.closest('[data-act]');
@@ -1098,8 +1204,8 @@ document.addEventListener('keydown', e => {
   const vol = d => { const v = Math.max(0, Math.min(100, +$('#vol').value + d)); setVol(v); toast('Volume ' + v + '%'); };
   const act = {
     ' ': toggle, k: toggle,
-    ArrowRight: () => e.ctrlKey || e.shiftKey ? next(true) : dbl ? (next(true), toast('⏭ Next')) : seekBy(5),
-    ArrowLeft:  () => e.ctrlKey || e.shiftKey ? prev() : dbl ? (prev(), toast('⏮ Previous')) : seekBy(-5),
+    ArrowRight: () => e.ctrlKey || e.shiftKey ? next(true) : dbl ? (next(true), toast('â­ Next')) : seekBy(5),
+    ArrowLeft:  () => e.ctrlKey || e.shiftKey ? prev() : dbl ? (prev(), toast('â® Previous')) : seekBy(-5),
     ArrowUp: () => vol(5), ArrowDown: () => vol(-5),
     m: () => $('#btn-mute').click(), s: () => $('#btn-shuffle').click(), r: () => $('#btn-repeat').click(),
     f: () => { const t = current(); if (t && !t.sp) { toggleLike(t.id); toast(S.liked.has(t.id) ? 'Added to favourites' : 'Removed from favourites'); } },
@@ -1170,7 +1276,7 @@ function applyTheme(name){
 }
 $('#themes').innerHTML = Object.entries(THEMES).map(([k, v]) => v
   ? `<button class="theme" data-t="${k}" style="background:linear-gradient(135deg,${v[0]},${v[1]},${v[2]})">${k}</button>`
-  : `<button class="theme" data-t="image" style="background:#2a2838">Your picture…</button>`).join('');
+  : `<button class="theme" data-t="image" style="background:#2a2838">Your pictureâ€¦</button>`).join('');
 $('#themes').onclick = e => {
   const b = e.target.closest('.theme'); if (!b) return;
   if (b.dataset.t !== 'image') { applyTheme(b.dataset.t); if ($('#ambient').checked) updateNow(); return; }
@@ -1447,7 +1553,7 @@ const EQ_BANDS  = [60, 150, 400, 1000, 2400, 15000];
 const EQ_LABELS = ['60', '150', '400', '1k', '2.4k', '15k'];
 const EQ_PRESETS = {
   'Flat':           [0, 0, 0, 0, 0, 0],
-  'Bass boost':     [6, 4, 1, 0, 0, 0],
+  'Bass boost':     [8, 5, 1, 0, 0, 0],
   'Mega bass':      [15, 12, 4, -1, 0, 1.5],
   'Bass reducer':   [-6, -4, -1, 0, 0, 0],
   'Treble boost':   [0, 0, 0, 1, 4, 6],
@@ -1474,7 +1580,8 @@ function eqBuild(){
     EQ.f = EQ_BANDS.map((hz, i) => {
       const b = ctx.createBiquadFilter();
       b.type = i === 0 ? 'lowshelf' : i === 5 ? 'highshelf' : 'peaking';
-      b.frequency.value = hz; b.Q.value = (i === 0 || i === 5) ? .7 : 1.05;
+      // shelves sit past their label so the whole range gets the full boost (a shelf only gives half its gain at its corner)
+      b.frequency.value = i === 0 ? 120 : i === 5 ? 9000 : hz; b.Q.value = (i === 0 || i === 5) ? .7 : 1.05;
       n.connect(b); n = b; return b;
     });
     EQ.pre = ctx.createGain(); n.connect(EQ.pre);
@@ -1492,7 +1599,7 @@ function eqApply(){
   if (!eqBuild()) return toast('Equalizer is not available in this window');
   const t = EQ.ctx.currentTime, g = EQ.on ? EQ.gains : [0, 0, 0, 0, 0, 0];
   EQ.f.forEach((b, i) => b.gain.setTargetAtTime(g[i], t, .03));
-  EQ.pre.gain.setTargetAtTime(Math.pow(10, -Math.max(0, ...g) * .3 / 20), t, .03);   // headroom; the limiter does the rest
+  EQ.pre.gain.setTargetAtTime(Math.pow(10, -Math.max(0, ...g) * .15 / 20), t, .03);   // a little headroom; the limiter does the rest
   const L = EQ.lev;
   if (EQ.level) { L.threshold.value = -26; L.knee.value = 24; L.ratio.value = 4; L.attack.value = .005; L.release.value = .3; EQ.post.gain.setTargetAtTime(1.9, t, .1); }
   else { L.threshold.value = 0; L.knee.value = 0; L.ratio.value = 1; EQ.post.gain.setTargetAtTime(1, t, .1); }
@@ -1529,7 +1636,11 @@ $('#eqBands').addEventListener('input', e => {
 });
 $('#eqOn').onchange = e => { EQ.on = e.target.checked; eqChanged(); };
 $('#eqLevel').onchange = e => { EQ.level = e.target.checked; eqChanged(); };
-function toggleEq(force){ const open = force ?? !eqEl.classList.contains('open'); if (open) eqSync(); eqEl.classList.toggle('open', open); }
+function toggleEq(force){
+  const open = force ?? !eqEl.classList.contains('open');
+  if (open) { eqSync(); if (spActive()) toast('Heads up: the equalizer can\'t change Spotify songs, only songs from this PC'); }
+  eqEl.classList.toggle('open', open);
+}
 $('#btn-eq').onclick = e => { e.stopPropagation(); toggleEq(); };
 document.addEventListener('click', e => { if (!e.target.closest('#eq') && !e.target.closest('#btn-eq')) eqEl.classList.remove('open'); });
 eqSync(); eqApply();
@@ -1689,12 +1800,12 @@ function vizStart(){
    Lumen.exe downloads new versions in the background. The page checks the version it is
    being served; when a newer one has arrived it reloads by itself if nothing is playing,
    or shows an "Update ready" button so your music isn't interrupted. */
-const APP_VERSION = 6;
+const APP_VERSION = 7;
 async function checkUpdate(){
   try {
     const j = await (await fetch('version.json', { cache: 'no-store' })).json();
     if (!(j.version > APP_VERSION)) return;
-    if (!current() || isPaused()) { toast('Updating Lumen…'); setTimeout(() => location.reload(), 800); return; }
+    if (!current() || isPaused()) { toast('Updating Lumenâ€¦'); setTimeout(() => location.reload(), 800); return; }
     if ($('#btn-update')) return;
     const b = document.createElement('button');
     b.className = 'side-btn'; b.id = 'btn-update'; b.style.color = 'var(--accent)';
