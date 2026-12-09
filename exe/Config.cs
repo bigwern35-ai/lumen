@@ -1,0 +1,1 @@
+static partial class Program { const string UpdateBase = "https://raw.githubusercontent.com/bigwern35-ai/lumen/main/publish/app/"; }
