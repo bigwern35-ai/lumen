@@ -24,8 +24,41 @@ static class LumenApp
 {
     public const string Home = "https://bigwern35-ai.github.io/lumen/";
 
+    // Microsoft's WebView2 files travel inside Lumen.exe so it is one file. The two .NET parts load
+    // straight from memory; the small native loader (Microsoft-signed) is copied once to %LOCALAPPDATA%\Lumen\runtime.
     [STAThread]
     static void Main()
+    {
+        AppDomain.CurrentDomain.AssemblyResolve += (s, e) =>
+        {
+            string name = new AssemblyName(e.Name).Name;
+            byte[] b = Res(name + ".dll");
+            return b == null ? null : Assembly.Load(b);
+        };
+        try
+        {
+            string dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Lumen", "runtime");
+            string dll = Path.Combine(dir, "WebView2Loader.dll");
+            byte[] loader = Res("WebView2Loader.dll");
+            if (!File.Exists(dll) || new FileInfo(dll).Length != loader.Length) { Directory.CreateDirectory(dir); File.WriteAllBytes(dll, loader); }
+            LoaderDir = dir;
+        }
+        catch { }
+        Run();
+    }
+    public static string LoaderDir;
+
+    static byte[] Res(string name)
+    {
+        using (Stream st = Assembly.GetExecutingAssembly().GetManifestResourceStream("lib." + name))
+        {
+            if (st == null) return null;
+            var ms = new MemoryStream(); st.CopyTo(ms); return ms.ToArray();
+        }
+    }
+
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    static void Run()
     {
         // one Lumen at a time: a second start just brings the first one forward
         bool first;
@@ -66,6 +99,7 @@ class MainForm : Form
         try
         {
             Directory.CreateDirectory(dataDir);
+            if (LumenApp.LoaderDir != null) CoreWebView2Environment.SetLoaderDllFolderPath(LumenApp.LoaderDir);
             // songs and the equalizer may start without a click first (media keys, autoplay of the next song)
             var opts = new CoreWebView2EnvironmentOptions("--autoplay-policy=no-user-gesture-required");
             var env = await CoreWebView2Environment.CreateAsync(null, Path.Combine(dataDir, "WebView2"), opts);
