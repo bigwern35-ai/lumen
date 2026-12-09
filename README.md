@@ -3,7 +3,12 @@
 A light, good-looking music player for Windows: your Spotify playlists and the music on your PC,
 behind rain-streaked tinted glass.
 
-**[Download Lumen.exe](../../releases/latest)**: double-click it, no install. It updates itself.
+## Get Lumen
+1. Open **https://bigwern35-ai.github.io/lumen/** in Edge or Chrome
+2. Click the **Install** icon at the right of the address bar (or Lumen's own "Install as app" button)
+
+Lumen then opens in its own window from the Start menu and taskbar, and updates itself.
+Nothing to download, so antivirus has nothing to flag.
 
 ## Features
 - Spotify: sign in, your playlists, Liked Songs, search, playback (Spotify Premium needed to play)
@@ -17,7 +22,7 @@ behind rain-streaked tinted glass.
 
 ## Spotify setup (one time)
 1. <https://developer.spotify.com/dashboard> → Create app
-2. Redirect URI: `http://127.0.0.1:43117/` (exactly)
+2. Redirect URI: `https://bigwern35-ai.github.io/lumen/` (exactly, with the slash)
 3. Tick **Web API** and **Web Playback SDK**
 4. Paste the Client ID into Lumen (palette icon → Connect Spotify)
 
@@ -31,6 +36,7 @@ Spotify keeps personal apps in development mode: the app owner adds each friend'
 ## Building
 `powershell -ExecutionPolicy Bypass -File exe\build.ps1 -UpdateBase https://raw.githubusercontent.com/bigwern35-ai/lumen/main/publish/app/`
 
-To ship an update: raise `APP_VERSION` in `Lumen/index.html`, run the build, commit and push
-`publish/app`. Every copy of Lumen.exe picks it up within 30 minutes (or on next launch).
+To ship an update: raise `APP_VERSION` in `Lumen/index.html`, run the build, commit and push.
+The web app (`docs/`, served by GitHub Pages) updates on its next start; older Lumen.exe copies
+pick up `publish/app` within 30 minutes and show a link to the web app.
 Each file is checked against its SHA-256 in `version.json` before it is installed.
