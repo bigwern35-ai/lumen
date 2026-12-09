@@ -1,0 +1,10 @@
+{
+    "version":  9,
+    "files":  {
+                  "index.html":  "f5e9828e8d58cfd20eb8099d1a40257dd11881719e492644efd7792c6b877c42",
+                  "sw.js":  "b147e61b16116c91158e1e1f53b3d2cda50ce3af774fac3f356260fc437703e0",
+                  "manifest.webmanifest":  "43cf38842c7360457c65a88a9a81ec6c4673c0ea059670b4916bdaa14bb210f4",
+                  "icon-192.png":  "33579eaec28409f9301eecd6ac03456e14976563282f87b25999ecf424293d6b",
+                  "icon-512.png":  "a1bf07122cd1d703405b4e4342ad1e32339f5d75a72275fd395256d5203f8a66"
+              }
+}

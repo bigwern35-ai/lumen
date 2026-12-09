@@ -1,2 +1,3 @@
 publish/app/** -text
 Lumen/** -text
+docs/** -text

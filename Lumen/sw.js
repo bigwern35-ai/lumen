@@ -1,7 +1,7 @@
-// Keeps Lumen working when the local server isn't running, and lets Spotify's sign-in
-// redirect (http://127.0.0.1:43117/?code=...) load. Pages come from the server when it's
-// up (so updates show at once) and from the cache when it isn't.
-const CACHE = 'lumen-v2';
+// Makes Lumen installable and keeps it working offline, and lets Spotify's sign-in
+// redirect (...?code=...) load. Pages come from the network when it's reachable
+// (so updates show at once) and from the cache when it isn't.
+const CACHE = 'lumen-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

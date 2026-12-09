@@ -559,18 +559,20 @@ async function reconnect(){
 }
 
 /* =================== Spotify (Web API + Web Playback SDK, PKCE sign-in: no secret stored) =================== */
-const REDIRECT = location.origin + '/';
+// the page's own address (e.g. https://bigwern35-ai.github.io/lumen/), which must match a Redirect URI in the Spotify dashboard
+const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
+const WEB_APP = 'https://bigwern35-ai.github.io/lumen/';
 const SCOPES = 'streaming user-read-email user-read-private user-read-playback-state user-modify-playback-state playlist-read-private playlist-read-collaborative user-library-read';
 // Set this to your Spotify app's Client ID to share Lumen: friends then just click "Connect Spotify".
 // (A Client ID is public by design; sign-in uses PKCE, so there is no secret in the app.)
 const DEFAULT_CID = '';
 const SP = { cid: store.get('spCid', '') || DEFAULT_CID, tok: store.get('spTok', null), me: null, lists: [], tracks: new Map(),
              player: null, device: null, st: null, search: [], searchQ: '' };
-const canSignIn = () => /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(location.origin);
+const canSignIn = () => location.protocol === 'https:' || /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(location.origin);
 const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
 async function spLogin(){
-  if (!canSignIn()) return toast('Start Lumen with "Start Lumen.cmd" to sign in to Spotify');
+  if (!canSignIn()) return toast('Open Lumen from ' + WEB_APP + ' to sign in to Spotify');
   if (!SP.cid) { openSettings(); return toast('Paste your Spotify Client ID first'); }
   const v = b64url(crypto.getRandomValues(new Uint8Array(48)));
   store.set('spVerifier', v);
@@ -1249,12 +1251,12 @@ function renderSetupSteps(el){
   el.innerHTML = `<ol class="steps">
       <li>Open <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> and log in.</li>
       <li>Click <b>Create app</b>. Any name works, e.g. "Lumen".</li>
-      <li>Set the Redirect URI to <span class="copy">${esc(canSignIn() ? REDIRECT : 'http://127.0.0.1:43117/')}</span></li>
+      <li>Set the Redirect URI to <span class="copy">${esc(canSignIn() ? REDIRECT : WEB_APP)}</span></li>
       <li>Tick <b>Web API</b> and <b>Web Playback SDK</b>, save.</li>
       <li>Copy the <b>Client ID</b> and paste it here:</li></ol>
     <input class="field" id="sp-cid" placeholder="Client ID" value="${esc(SP.cid)}" spellcheck="false">
     <button class="pill" style="margin:0" id="sp-go">Connect Spotify</button>
-    ${canSignIn() ? '' : '<p class="small" style="margin-top:8px">Sign-in only works when Lumen is opened with "Start Lumen.cmd".</p>'}`;
+    ${canSignIn() ? '' : `<p class="small" style="margin-top:8px">Sign-in only works when Lumen is opened from ${WEB_APP}</p>`}`;
   $('#sp-cid').oninput = e => { SP.cid = e.target.value.trim() || DEFAULT_CID; store.set('spCid', e.target.value.trim()); };
   $('#sp-go').onclick = spLogin;
 }
@@ -1629,7 +1631,12 @@ function eqApply(){
   else { L.threshold.value = 0; L.knee.value = 0; L.ratio.value = 1; EQ.post.gain.setTargetAtTime(1, t, .1); }
   if (!audio.paused) EQ.ctx.resume();
 }
-audio.addEventListener('play', () => { if (EQ.ctx && EQ.ctx.state !== 'running') EQ.ctx.resume(); });
+// keep the sound engine awake: it may start asleep (no click yet, or a song started with a media key),
+// so wake it on play and on any click or key press
+const eqWake = () => { if (EQ.ctx && EQ.ctx.state !== 'running') EQ.ctx.resume().catch(() => {}); };
+audio.addEventListener('play', eqWake);
+addEventListener('pointerdown', eqWake, true);
+addEventListener('keydown', eqWake, true);
 
 const eqEl = $('#eq');
 $('#eqPreset').innerHTML = Object.keys(EQ_PRESETS).map(k => `<option>${k}</option>`).join('') + '<option>Custom</option>';
@@ -1829,7 +1836,7 @@ function vizStart(){
    Lumen.exe downloads new versions in the background. The page checks the version it is
    being served; when a newer one has arrived it reloads by itself if nothing is playing,
    or shows an "Update ready" button so your music isn't interrupted. */
-const APP_VERSION = 8;
+const APP_VERSION = 9;
 async function checkUpdate(){
   try {
     const j = await (await fetch('version.json', { cache: 'no-store' })).json();
@@ -1844,14 +1851,27 @@ async function checkUpdate(){
     toast('A new version of Lumen is ready');
   } catch {}
 }
-if (location.protocol === 'http:') { setTimeout(checkUpdate, 15000); setInterval(checkUpdate, 10 * 60000); addEventListener('focus', checkUpdate); }
+if (/^https?:$/.test(location.protocol)) { setTimeout(checkUpdate, 15000); setInterval(checkUpdate, 10 * 60000); addEventListener('focus', checkUpdate); }
+
+// Lumen.exe copies (served from this PC) point people to the installable web app
+if (location.hostname === '127.0.0.1' && location.port === '43117' && !sessionStorage.getItem('movedSeen')) {
+  setTimeout(() => {
+    const b = document.createElement('div');
+    b.className = 'banner';
+    b.innerHTML = `Lumen is now an app you install from the web: no exe, no antivirus warnings.
+      <a class="pill" href="${WEB_APP}" target="_blank" rel="noopener">Get the new Lumen</a>
+      <button class="pill ghost" id="moved-x">Later</button>`;
+    $('#content').prepend(b);
+    $('#moved-x').onclick = () => { sessionStorage.setItem('movedSeen', '1'); b.remove(); };
+  }, 1500);
+}
 
 /* =================== app install =================== */
 let installEvt = null;
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvt = e; $('#btn-install').hidden = false; });
 $('#btn-install').onclick = async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $('#btn-install').hidden = true; };
 addEventListener('appinstalled', () => toast('Lumen is installed. Find it in the Start menu.'));
-if ('serviceWorker' in navigator && location.protocol === 'http:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 /* =================== start =================== */
 (async () => {
